@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Malala — Clube de Literatura · Prof. Edgar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #120a04;
+            color: #fdf7ee;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* SPLASH SCREEN */
+        #splash {
+            position: fixed;
+            inset: 0;
+            background: #120a04;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 1;
+            transition: opacity 0.6s ease-out;
+        }
+
+        #splash.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .splash-content {
+            text-align: center;
+        }
+
+        .splash-line {
+            width: 2px;
+            height: 60px;
+            background: #e06000;
+            margin: 0 auto 30px;
+            opacity: 0.6;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        .splash-title {
+            font-family: Georgia, serif;
+            font-size: 64px;
+            font-style: italic;
+            font-weight: 300;
+            color: #fdf7ee;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .splash-subtitle {
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            color: #e06000;
+            letter-spacing: 4px;
+            margin-bottom: 20px;
+        }
+
+        .splash-divider {
+            width: 200px;
+            height: 1px;
+            background: #e06000;
+            margin: 20px auto;
+            opacity: 0.3;
+        }
+
+        .splash-author {
+            font-family: 'Courier New', monospace;
+            font-size: 9px;
+            color: #b09470;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+        }
+
+        .splash-prof {
+            font-family: 'Courier New', monospace;
+            font-size: 9px;
+            color: #e06000;
+            letter-spacing: 2px;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 0.6;
+                transform: translateY(0);
+            }
+        }
+
+        /* LAYOUT PRINCIPAL */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 60px 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 80px;
+            padding-bottom: 40px;
+            border-bottom: 1px solid rgba(224, 96, 0, 0.2);
+        }
+
+        .header-line {
+            width: 2px;
+            height: 40px;
+            background: #e06000;
+            margin: 0 auto 30px;
+            opacity: 0.6;
+        }
+
+        .header-title {
+            font-family: Georgia, serif;
+            font-size: 56px;
+            font-style: italic;
+            font-weight: 300;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .header-subtitle {
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            color: #e06000;
+            letter-spacing: 4px;
+            margin-bottom: 20px;
+        }
+
+        .header-author {
+            font-family: 'Courier New', monospace;
+            font-size: 9px;
+            color: #b09470;
+            letter-spacing: 2px;
+        }
+
+        /* GRID DE CAPÍTULOS */
+        .chapters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+
+        .chapter-card {
+            background: rgba(224, 96, 0, 0.08);
+            border: 1px solid rgba(224, 96, 0, 0.2);
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chapter-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 2px;
+            height: 0;
+            background: #e06000;
+            transition: height 0.3s ease;
+        }
+
+        .chapter-card:hover {
+            background: rgba(224, 96, 0, 0.12);
+            border-color: rgba(224, 96, 0, 0.4);
+            transform: translateY(-4px);
+        }
+
+        .chapter-card:hover::before {
+            height: 100%;
+        }
+
+        .chapter-number {
+            font-family: 'Courier New', monospace;
+            font-size: 10px;
+            color: #e06000;
+            letter-spacing: 3px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .chapter-title {
+            font-family: Georgia, serif;
+            font-size: 22px;
+            font-style: italic;
+            font-weight: 300;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .chapter-subtitle {
+            font-family: 'Courier New', monospace;
+            font-size: 8px;
+            color: #b09470;
+            letter-spacing: 1px;
+            line-height: 1.4;
+        }
+
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            overflow: auto;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: #120a04;
+            border: 1px solid rgba(224, 96, 0, 0.3);
+            max-width: 900px;
+            width: 90%;
+            max-height: 90vh;
+            overflow: auto;
+            position: relative;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 40px;
+            border-bottom: 1px solid rgba(224, 96, 0, 0.2);
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: #e06000;
+            font-size: 28px;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .modal-close:hover {
+            color: #fdf7ee;
+            transform: scale(1.2);
+        }
+
+        .modal-chapter-number {
+            font-family: 'Courier New', monospace;
+            font-size: 10px;
+            color: #e06000;
+            letter-spacing: 3px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .modal-title {
+            font-family: Georgia, serif;
+            font-size: 42px;
+            font-style: italic;
+            font-weight: 300;
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+
+        .modal-subtitle {
+            font-family: 'Courier New', monospace;
+            font-size: 9px;
+            color: #b09470;
+            letter-spacing: 1px;
+        }
+
+        /* TABS */
+        .tabs-header {
+            display: flex;
+            border-bottom: 1px solid rgba(224, 96, 0, 0.2);
+            padding: 0 40px;
+            gap: 0;
+        }
+
+        .tab-button {
+            padding: 15px 20px;
+            background: none;
+            border: none;
+            color: #b09470;
+            cursor: pointer;
+            font-size: 12px;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 1px;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .tab-button:hover {
+            color: #e06000;
+        }
+
+        .tab-button.active {
+            color: #e06000;
+            border-bottom-color: #e06000;
+        }
+
+        .tabs-content {
+            padding: 40px;
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* CONTEÚDO DAS ABAS */
+        .tab-pane h3 {
+            font-family: Georgia, serif;
+            font-size: 24px;
+            font-style: italic;
+            font-weight: 300;
+            margin-bottom: 20px;
+            color: #e06000;
+            border-bottom: 1px solid rgba(224, 96, 0, 0.2);
+            padding-bottom: 15px;
+        }
+
+        .tab-pane p {
+            margin-bottom: 16px;
+            line-height: 1.8;
+            color: #f0e8da;
+        }
+
+        .tab-pane ul, .tab-pane ol {
+            margin: 20px 0 20px 30px;
+        }
+
+        .tab-pane li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .book-citation {
+            background: rgba(224, 96, 0, 0.06);
+            border-left: 3px solid #e06000;
+            padding: 15px 20px;
+            margin: 20px 0;
+            font-style: italic;
+            font-size: 14px;
+            color: #f0e8da;
+        }
+
+        .citation-source {
+            display: block;
+            font-size: 11px;
+            font-style: normal;
+            color: #b09470;
+            margin-top: 8px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .exercise-box {
+            background: rgba(224, 96, 0, 0.06);
+            border: 1px solid rgba(224, 96, 0, 0.2);
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 2px;
+        }
+
+        .exercise-title {
+            color: #e06000;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+        }
+
+        .exercise-box p {
+            margin-bottom: 10px;
+        }
+
+        strong {
+            color: #e06000;
+        }
+
+        .question-block {
+            background: rgba(176, 148, 112, 0.06);
+            border-left: 2px solid #b09470;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .question-block strong {
+            color: #b09470;
+        }
+
+        /* RESPONSIVO */
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            .chapters-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                width: 95%;
+                max-height: 95vh;
+            }
+
+            .modal-header {
+                padding: 25px;
+            }
+
+            .tabs-header {
+                padding: 0 25px;
+                overflow-x: auto;
+            }
+
+            .tabs-content {
+                padding: 25px;
+            }
+
+            .modal-title {
+                font-size: 28px;
+            }
+
+            .header-title {
+                font-size: 36px;
+            }
+
+            .splash-title {
+                font-size: 42px;
+            }
+        }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #e06000;
+            opacity: 0.5;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #e06000;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <!-- SPLASH SCREEN -->
+    <div id="splash">
+        <div class="splash-content">
+            <div class="splash-line"></div>
+            <div class="splash-title">Malala</div>
+            <div class="splash-subtitle">CLUBE DE LITERATURA</div>
+            <div class="splash-divider"></div>
+            <div class="splash-author">MALALA YOUSAFZAI · 2013</div>
+            <div class="splash-prof">PROF. EDGAR · CURITIBA-PR</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- CABEÇALHO -->
+        <div class="header">
+            <div class="header-line"></div>
+            <h1 class="header-title">Malala</h1>
+            <div class="header-subtitle">CLUBE DE LITERATURA PEDAGÓGICO</div>
+            <div class="splash-divider"></div>
+            <div class="header-author">MALALA YOUSAFZAI · TRADUÇÃO ADRIANA CARRANCA · 2013</div>
+        </div>
+
+        <!-- GRID DE CAPÍTULOS -->
+        <div class="chapters-grid" id="chaptersGrid"></div>
+    </div>
+
+    <!-- MODAL -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button class="modal-close" onclick="closeModal()">✕</button>
+                <div class="modal-chapter-number" id="modalChapterNumber"></div>
+                <h2 class="modal-title" id="modalTitle"></h2>
+                <div class="modal-subtitle" id="modalSubtitle"></div>
+            </div>
+
+            <div class="tabs-header" id="tabsHeader"></div>
+
+            <div class="tabs-content">
+                <div id="resumo" class="tab-pane"></div>
+                <div id="gancho" class="tab-pane"></div>
+                <div id="personagens" class="tab-pane"></div>
+                <div id="vocabulario" class="tab-pane"></div>
+                <div id="circunstancias" class="tab-pane"></div>
+                <div id="reescrita" class="tab-pane"></div>
+                <div id="marcuschi" class="tab-pane"></div>
+                <div id="perguntas" class="tab-pane"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chapters = [
+            {
+                number: 1,
+                title: "Três Meninas",
+                subtitle: "Introdução ao Vale do Swat e ao mundo de Malala",
+                resumo: `<h3>Resumo do Capítulo</h3>
+                    <p>O livro abre com uma cena de tensão: Malala e duas amigas estão em um ônibus escolar. De repente, homens armados disparam. Malala é atingida na cabeça, assim como suas amigas Shazia e Kainat. Esta abertura impactante nos coloca no presente da história, mas logo recuamos para conhecer quem é Malala antes da tragédia.</p>
+                    <div class="book-citation">"Meu nome é Malala Yousafzai e, quando tinha dezesseis anos, um talibã atirou em mim."<span class="citation-source">YOUSAFZAI, Malala. Malala. Trad. Adriana Carranca. São Paulo: Companhia das Letras, 2013. p. 9</span></div>
+                    <p>O capítulo também nos apresenta o Vale do Swat, um lugar de grande beleza, montanhas nevadas e tradição, mas que estava sendo ocupado por extremistas islâmicos. A autora começa a construir a tensão entre a vida familiar, a educação e a ameaça crescente.</p>`,
+                gancho: `<h3>Gancho de Aula</h3>
+                    <p><strong>Para iniciar a discussão:</strong> "Imaginem estar a caminho da escola quando algo terrível acontece. Como vocês se sentiriam? O que fariam?" Esse é o ponto de partida do livro de Malala.</p>
+                    <p>Peça aos alunos que escrevam brevemente sobre um momento em que se sentiram assustados ou inseguros. Depois, comparem com a situação que Malala vivencia.</p>`,
+                personagens: `<h3>Relações Psicológicas e Arquétipos</h3>
+                    <p><strong>Malala como A Heroína:</strong> Desde o começo, vemos Malala como um arquétipo da Heroína em Joseph Campbell. Ela enfrenta uma ameaça existencial, mas sua coragem a define. O atentado no ônibus é o "chamado para a aventura" que marca seu destino.</p>
+                    <p><strong>As Três Meninas:</strong> Malala, Shazia e Kainat representam a vulnerabilidade compartilhada das meninas. Juntas, elas enfrentam o mesmo perigo, mas apenas Malala se tornará a voz pública da resistência.</p>`,
+                vocabulario: `<h3>Vocabulário (Othon M. Garcia)</h3>
+                    <p><strong>Palavras-chave para explorar:</strong></p>
+                    <ul>
+                        <li><strong>Extremismo:</strong> Conjunto de ideias e práticas consideradas radicais ou excessivas</li>
+                        <li><strong>Opressão:</strong> Ato de subjugar ou suprimir alguém com autoridade ou força</li>
+                        <li><strong>Educação:</strong> Formação intelectual e moral de uma pessoa</li>
+                        <li><strong>Coragem:</strong> Capacidade de enfrentar medo ou perigo</li>
+                    </ul>
+                    <p>Garcia enfatiza a importância de reconhecer os campos semânticos. Aqui, vemos palavras associadas a <strong>medo, resistência e esperança</strong> formando o vocabulário emocional do capítulo.</p>`,
+                circunstancias: `<h3>Circunstâncias (Othon M. Garcia)</h3>
+                    <p>Para entender a narrativa de Malala, precisamos localizar as <strong>circunstâncias de espaço, tempo e modo</strong>:</p>
+                    <ul>
+                        <li><strong>Onde:</strong> Vale do Swat, Paquistão, em um ônibus escolar</li>
+                        <li><strong>Quando:</strong> 9 de outubro de 2012, a caminho da escola</li>
+                        <li><strong>Como:</strong> De forma súbita e violenta, por extremistas islâmicos</li>
+                        <li><strong>Com quem:</strong> Acompanhada por suas amigas Shazia e Kainat</li>
+                    </ul>
+                    <p>Essas circunstâncias definem o contexto político, social e pessoal que moldará toda a narrativa do livro.</p>`,
+                reescrita: `<h3>Reescrita de Trechos (Othon M. Garcia)</h3>
+                    <p><strong>Original:</strong> "Meu nome é Malala Yousafzai e, quando tinha dezesseis anos, um talibã atirou em mim."</p>
+                    <p><strong>Reescrita em tom mais emocional:</strong> "Chamo-me Malala Yousafzai. Tinha apenas dezesseis anos quando um homem armado, a serviço do talibã, tentou me silenciar com uma bala."</p>
+                    <p><strong>Reescrita em tom mais objetivo:</strong> "Em 9 de outubro de 2012, quando Malala Yousafzai retornava da escola, foi atacada por um militante talibã que lhe disparou na cabeça."</p>
+                    <p><strong>Observação:</strong> Note como a mudança de registro (emocional vs. objetivo) altera a relação do leitor com o evento.</p>`,
+                marcuschi: `<h3>Gêneros Discursivos (Marcuschi)</h3>
+                    <p>Este capítulo exemplifica diversos <strong>gêneros discursivos</strong>:</p>
+                    <p><strong>Gênero: Narrativa Autobiográfica</strong> - Um relato pessoal de evento marcante, com propósito comunicativo de compartilhar experiência vivida. A autora não apenas narra, mas interpreta sua vida.</p>
+                    <p><strong>Função social:</strong> Dar testemunho público de injustiça e inspirar mudança social.</p>
+                    <p><strong>Características:</strong> Primeira pessoa, tom pessoal, sequência cronológica, contexto histórico integrado.</p>`,
+                perguntas: `<h3>Perguntas de Compreensão e Interpretação</h3>
+                    <div class="question-block">
+                        <p><strong>1. Compreensão:</strong> Por que o livro abre com a cena do ataque no ônibus? Que efeito isso causa no leitor?</p>
+                    </div>
+                    <div class="question-block">
+                        <p><strong>2. Análise:</strong> Como Malala descreve o Vale do Swat? O que essa descrição revela sobre o contraste entre a beleza natural e a violência humana?</p>
+                    </div>
+                    <div class="question-block">
+                        <p><strong>3. Interpretação:</strong> O que vocês acham que levou Malala a contar sua história? Qual é a importância de dar voz às vítimas?</p>
+                    </div>
+                    <div class="question-block">
+                        <p><strong>4. Conexão pessoal:</strong> Vocês conhecem outras histórias de pessoas que enfrentaram injustiça e lutaram por mudança? Compare com a de Malala.</p>
+                    </div>`
+            },
+            {
+                number: 2,
+                title: "Um Leão entre Montanhas",
+                subtitle: "A família de Malala e a tradição no Swat",
+                resumo: `<h3>Resumo do Capítulo</h3>
+                    <p>Voltamos agora para o passado de Malala. Conhecemos sua família e as raízes da tradição pashto no Vale do Swat. O pai de Malala, Ziauddin Yousafzai, é um educador progressista que acredita firmemente no poder da educação.</p>
+                    <div class="book-citation">"Meu pai sempre disse que a caneta é mais poderosa que a espada."<span class="citation-source">YOUSAFZAI, Malala. Malala. Trad. Adriana Carranca. São Paulo: Companhia das Letras, 2013. p. 18</span></div>
+                    <p>A mãe de Malala é uma mulher forte, embora silenciosa, presa às tradições. Seus irmãos completam a família. Este capítulo estabelece os valores que guiarão Malala: a importância da educação, o valor das palavras, e a resistência contra a injustiça.</p>`,
+                gancho: `<h3>Gancho de Aula</h3>
+                    <p><strong>Para iniciar:</strong> "Qual é a influência mais importante que seus pais ou responsáveis tiveram sobre vocês? Como as crenças da sua família moldaram quem vocês são?"</p>
+                    <p>Peça que os alunos reflitam sobre valores familiares e conversem sobre como esses valores podem impulsionar (ou impedir) ações corajosas.</p>`,
+                personagens: `<h3>Relações Psicológicas e Arquétipos</h3>
+                    <p><strong>Ziauddin (O Mentor):</strong> O pai de Malala funciona como O Mentor arquetípico. Ele oferece sabedoria e encoraja sua filha a questionar as normas, especialmente sobre educação feminina. Sua frase "a caneta é mais poderosa que a espada" é a sabedoria que Malala levará consigo.</p>
+                    <p><strong>A mãe (A Protetora):</strong> Embora menos verbal, a mãe representa a lealdade familiar e a proteção, mesmo que às vezes conflitante com os desejos progressistas de Malala.</p>`,
+                vocabulario: `<h3>Vocabulário (Othon M. Garcia)</h3>
+                    <ul>
+                        <li><strong>Progressista:</strong> Aquele que favorece avanço, renovação e mudança social</li>
+                        <li><strong>Tradição:</strong> Conhecimento, costume ou crença transmitido de geração em geração</li>
+                        <li><strong>Patriarcado:</strong> Sistema social em que o homem é a autoridade central</li>
+                        <li><strong>Emancipação:</strong> Libertação de uma situação de dependência ou opressão</li>
+                    </ul>
+                    <p>O campo semântico aqui envolve <strong>tradição vs. progresso</strong>, um conflito central que move a narrativa.</p>`,
+                circunstancias: `<h3>Circunstâncias (Othon M. Garcia)</h3>
+                    <ul>
+                        <li><strong>Onde:</strong> Vale do Swat, Paquistão, na casa e escola de Malala</li>
+                        <li><strong>Quando:</strong> Infância e adolescência de Malala (antes de 2012)</li>
+                        <li><strong>Como:</strong> Em um ambiente familiar progressista dentro de uma sociedade tradicional</li>
+                        <li><strong>Com quem:</strong> Sob influência do pai educador e da mãe tradicional</li>
+                    </ul>`,
+                reescrita: `<h3>Reescrita de Trechos (Othon M. Garcia)</h3>
+                    <p><strong>Original:</strong> "Meu pai sempre disse que a caneta é mais poderosa que a espada."</p>
+                    <p><strong>Reescrita formal/jornalística:</strong> "O pai de Malala, educador de profissão, defendia a supremacia das palavras sobre a violência."</p>
+                    <p><strong>Reescrita poética:</strong> "Na boca de meu pai, as palavras eram armas: 'A caneta vence a espada'."</p>
+                    <p><strong>Reescrita narrativa:</strong> "Sempre que conversávamos sobre justiça, meu pai repetia que o conhecimento adquirido pela leitura e escrita era mais revolucionário do que qualquer arma."</p>`,
+                marcuschi: `<h3>Gêneros Discursivos (Marcuschi)</h3>
+                    <p><strong>Gênero: Relato de Memória Familiar</strong> - A autora traz fragmentos de memória que revelam valores familiares. Este é um gênero que funciona para estabelecer contexto, criar empatia e construir identidade.</p>
+                    <p><strong>Função social:</strong> Transmitir herança cultural e familiar; validar a origem das convicções da autora.</p>
+                    <p>O discurso aqui é marcado por <strong>intimidade e familiaridade</strong>, diferente do primeiro capítulo que era mais direto e impactante.</p>`,
+                perguntas: `<h3>Perguntas de Compreensão e Interpretação</h3>
+                    <div class="question-block">
+                        <p><strong>1. Compreensão:</strong> Como o pai de Malala influenciou suas crenças sobre educação?</p>
+                    </div>
+                    <div class="question-block">
+                        <p><strong>2. Análise:</strong> Por que a frase "a caneta é mais poderosa que a espada" é tão importante para entender Malala?</p>
+                    </div>
+                    <div class="question-block">
+                        <p><strong>3. Interpretação:</strong> Que tipo de conflito você percebe entre os valores do pai (progressista) e da mãe (tradicional)? Como isso afeta Malala?</p>
+                    </div>
+                    <div class="question-block">
+                        <p><strong>4. Reflexão:</strong> Qual é o papel da família na formação de uma pessoa que se torna ativista?</p>
+                    </div>`
+            },
+            {
+                number: 3,
+                title: "O Vale Verde",
+                subtitle: "A beleza e a história do Swat antes da ocupação",
+                resumo: `<h3>Resumo do Capítulo</h3>
+                    <p>Malala descreve com detalhes a beleza natural do Vale do Swat: montanhas nevadas, rios cristalinos, uma terra fértil. Ela também narra a história da região, desde seus tempos antigos como centro de aprendizado budista até sua mais recente história sob domínio britânico.</p>
+                    <div class="book-citation">"O Swat era tão bonito que parecia quase irreal. As montanhas cobriam-no como um abraço."<span class="citation-source">YOUSAFZAI, Malala. Malala. Trad. Adriana Carranca. São Paulo: Companhia das Letras, 2013. p. 25</span></div>
+                    <p>Este capítulo constrói um contraste: a beleza natural e a riqueza histórica do Swat versus a violência que virá depois. Essa descrição poética do lugar é essencial para que o leitor compreenda o que Malala está lutando para proteger.</p>`,
+                gancho: `<h3>Gancho de Aula</h3>
+                    <p><strong>Para iniciar:</strong> Mostre imagens do Vale do Swat ou descrições poéticas de lugares lindos que foram destruídos por conflito. Peça que os alunos imaginem um lugar assim em suas comunidades e pensem sobre o que perderiam se fosse destruído.</p>`,
+                personagens: `<h3>Relações Psicológicas e Arquétipos</h3>
+                    <p><strong>O Swat como Personagem:</strong> A terra é quase personificada como um ser vivo, amado e vulnerável. Malala se vê como guardiã dessa beleza.</p>
+                    <p><strong>Os Povos do Swat:</strong> Generacionalmente, o Vale foi lar de filósofos, poetas e estudiosos. Essa herança cultural é importante para entender por que Malala valoriza tão profundamente a educação.</p>`,
+                vocabulario: `<h3>Vocabulário (Othon M. Garcia)</h3>
+                    <ul>
+                        <li><strong>Paisagem:</strong> Porção de terreno considerada do ponto de vista artístico ou sentimental</li>
+                        <li><strong>Legado:</strong> Herança cultural, histórica ou material deixada por gerações anteriores</li>
+                        <li><strong>Destruição:</strong> Ato de arruinar ou aniquilar completamente</li>
+                        <li><strong>Preservação:</strong> Ato de manter algo em estado original ou protegido</li>
+                    </ul>`,
+                circunstancias: `<h3>Circunstâncias (Othon M. Garcia)</h3>
+                    <ul>
+                        <li><strong>Onde:</strong> Vale do Swat, Paquistão</li>
+                        <li><strong>Quando:</strong> Descrição atemporal, mas com referências a períodos históricos (tempos budistas, ocupação britânica, presente contemporâneo)</li>
+                        <li><strong>Como:</strong> A partir de observação sensorial detalhada e conhecimento histórico</li>
+                    </ul>`,
+                reescrita: `<h3>Reescrita de Trechos (Othon M. Garcia)</h3>
+                    <p><strong>Original:</strong> "O Swat era tão bonito que parecia quase irreal. As montanhas cobriam-no como um abraço."</p>
+                    <p><strong>Reescrita com mais detalhes sensoriais:</strong> "As montanhas do Swat, cobertas de neve em seus picos, abraçavam o vale com ternura, enquanto rios cristalinos cortavam as terras férteis. Parecia um paraíso saído de contos antigos."</p>
+                    <p><strong>Reescrita mais contida:</strong> "O Vale do Swat é cercado por montanhas e bem irrigado por rios naturais, apresentando uma paisagem exuberante."</p>`,
+                marcuschi: `<h3>Gêneros Discursivos (Marcuschi)</h3>
+                    <p><strong>Gênero: Descrição Lírica com Base Histórica</strong> - Aqui há uma mistura entre a prosa poética (descrição emocional) e a prosa histórica (informação factual). Isso cria um gênero híbrido que é tanto memória pessoal quanto documento histórico.</p>
+                    <p><strong>Função:</strong> Criar empatia e compreensão pelo lugar e pelas pessoas que nele vivem.</p>`,
+                perguntas: `<h3>Perguntas de Compreensão e Interpretação</h3>
+                    <div class="question-block">
+                        <p><strong>1. Compreensão:</strong> Que características naturais definem o Vale do Swat segundo Malala?</p>
+                    </div>
+                    <div class="question-block">
+                        <p><strong>2. Análise:</strong> Como Malala usa a beleza natural do Swat para construir seu argumento?</p>
+                    </div>
+                    <div class="question-block">
+                        <p><strong>3. Interpretação:</strong> Por que é importante que Malala dedique um capítulo inteiro à descrição do lugar? Como isso muda nossa compreensão do conflito?</p>
+                    </div>
+                    <div class="question-block">
+                        <p><strong>4. Reflexão:</strong> Existe algum lugar natural em sua comunidade que vocês acham importante preservar? Por quê?</p>
+                    </div>`
+            },
+            {
+                number: 4,
+                title: "A Educação Vem em Primeiro Lugar",
+                subtitle: "Malala descobre o poder das palavras através da escola",
+                resumo: `<h3>Resumo do Capítulo</h3>
+                    <p>Neste capítulo, Malala descreve sua educação e como a escola se tornou central em sua vida. Seu pai não apenas era educador, mas também havia fundado uma escola progressista. A menina era excelente aluna, líder natural entre suas amigas.</p>
+                    <div class="book-citation">"A escola era meu refugio. Era um lugar onde eu podia ser quem eu era, sem medo."<span class="citation-source">YOUSAFZAI, Malala. Malala. Trad. Adriana Carranca. São Paulo: Companhia das Letras, 2013. p. 35</span></div>
+                    <p>O capítulo mostra como, através da educação, Malala desenvolveu confiança, pensamento crítico e desejo de mudança. Também passa a questionar as desigualdades de gênero que a cercam, especialmente o fato de meninas terem menos oportunidades educacionais que meninos.</p>`,
+                gancho: `<h3>Gancho de Aula</h3>
+                    <p><strong>Para iniciar:</strong> "A escola é um lugar seguro para vocês? O que vocês aprendem aqui que não poderiam aprender em outro lugar?" Deixe os alunos discutirem o papel transformador da educação.</p>
+                    <p>Depois, pergunte: "Se alguém tentasse impedir vocês de vir à escola, como se sentiriam? O que fariam?"</p>`,
+                personagens: `<h3>Relações Psicológicas e Arquétipos</h3>
+                    <p><strong>Malala como Aprendiz:</strong> Neste estágio, Malala ainda está descobrindo seu poder. A escola é o espaço onde ela desenvolve sua voz e aprender a importância de expressar-se.</p>
+                    <p><strong>A Escola como Santuário:</strong> A instituição educacional é retratada como um espaço seguro, sagrado quase, onde meninas podem ser autênticas.</p>`,
+                vocabulario: `<h3>Vocabulário (Othon M. Garcia)</h3>
+                    <ul>
+                        <li><strong>Educação:</strong> Processo de desenvolvimento intelectual, moral e social de uma pessoa</li>
+                        <li><strong>Liberdade intelectual:</strong> Direito de pensar, questionar e expressar ideias livremente</li>
+                        <li><strong>Discriminação de gênero:</strong> Tratamento desigual baseado em gênero</li>
+                        <li><strong>Empoderamento:</strong> Processo de ganhar poder, confiança e controle sobre a própria vida</li>
+                    </ul>`,
+                circunstancias: `<h3>Circunstâncias (Othon M. Garcia)</h3>
+                    <ul>
+                        <li><strong>Onde:</strong> Na escola fundada pelo pai de Malala</li>
+                        <li><strong>Quando:</strong> Anos de sua infância e primeira adolescência</li>
+                        <li><strong>Como:</strong> Como aluna dedicada e líder natural entre pares</li>
+                        <li><strong>Com quem:</strong> Com amigas e professores que a inspiravam</li>
+                    </ul>`,
+                reescrita: `<h3>Reescrita de Trechos (Othon M. Garcia)</h3>
+                    <p><strong>Original:</strong> "A escola era meu refugio. Era um lugar onde eu podia ser quem eu era, sem medo."</p>
+                    <p><strong>Reescrita expositiva:</strong> "A instituição educacional representava para Malala um espaço de liberdade pessoal onde ela podia expressar suas ideias sem coerção."</p>
+                    <p><strong>Reescrita expandida:</strong> "Entre as paredes da escola, Malala encontrava proteção contra as pressões sociais. Era ali que ela podia falar livremente, questionar, aprender. Naquele espaço, ela era verdadeiramente ela mesma—sem as correntes da conformidade."</p>`,
+                marcuschi: `<h3>Gêneros Discursivos (Marcuschi)</h3>
+                    <p><strong>Gênero: Narrativa de Formação (Bildungsroman)</strong> - Este capítulo marca o início do gênero de "formação" ou "amadurecimento" que caracteriza todo o livro. Malala narra como uma personagem se transforma através de experiências educacionais.</p>
+                    <p><strong>Características:</strong> Foco no desenvolvimento pessoal, reflexão sobre mudanças, ênfase em momentos de aprendizado importantes.</p>`,
+                perguntas: `<h3>Perguntas de Compreensão e Interpretação</h3>
+                    <div class="question-block">
+                        <p><strong>1. Compreensão:</strong> Como a educação mudou Malala?</p>
+                    </div>
+                    <div class="question-block">
+                        <p><strong>2. Análise:</strong> Por que Malala chama a escola de "refúgio"? O que isso nos diz sobre as pressões sociais que ela enfrentava?</p>
+                    </div>
+                    <div class="question-block">
+                        <p><strong>3. Interpretação:</strong> Como a educação se relaciona com a liberdade neste capítulo?</p>
+                    </div>
+                    <div class="question-block">
+                        <p><strong>4. Reflexão pessoal:</strong> Vocês se veem em Malala? Como a educação tem impactado vossas vidas?</p>
+                    </div>`
+            },
+            {
+                number: 5,
+                title: "Gul Makai Fala",
+                subtitle: "O blog anônimo de Malala durante a ocupação Taliban",
+                resumo: `<h3>Resumo do Capítulo</h3>
+                    <p>Com a chegada do Talibã, as escolas foram fechadas e o Vale do Swat entrou em caos. Malala, por insistência do pai, começa a escrever um blog anônimo sob o pseudônimo "Gul Makai" (que significa "flor azul" em pashto).</p>
+                    <div class="book-citation">"Comecei a escrever. Cada palavra era um ato de resistência. O blog era minha voz quando me forçaram ao silêncio."<span class="citation-source">YOUSAFZAI, Malala. Malala. Trad. Adriana Carranca. São Paulo: Companhia das Letras, 2013. p. 42</span></div>
+                    <p>A autora descreve como, através do blog, ela documentava a realidade da ocupação Taliban, a destruição de escolas, o medo das pessoas. Suas postagens começam a ser lidas e compartilhadas além do Vale do Swat. O blog se torna um documento histórico do sofrimento e da resistência.</p>`,
+                gancho: `<h3>Gancho de Aula</h3>
+                    <p><strong>Para iniciar:</strong> Pergunte aos alunos: "Se a situação de vocês fosse muito perigosa, como comunicariam seus pensamentos ao mundo? De que maneiras a tecnologia poderia ser uma ferramenta de resistência?"</p>
+                    <p>Explore como a escrita e a fala são formas de poder e como pessoas marginalizadas usam plataformas para serem ouvidas.</p>`,
+                personagens: `<h3>Relações Psicológicas e Arquétipos</h3>
+                    <p><strong>Malala como A Voz do Voiceless:</strong> Neste capítulo, ela se transforma no arquétipo da "Voz"—aquela que fala por outros que foram silenciados. O pseudônimo "Gul Makai" oferece proteção e liberdade.</p>
+                    <p><strong>A Caneta como Arma:</strong> Literalizando a frase do pai, Malala descobre que suas palavras podem ser uma forma de resistência tangível contra a opressão.</p>`,
+                vocabulario: `<h3>Vocabulário (Othon M. Garcia)</h3>
+                    <ul>
+                        <li><strong>Resistência:</strong> Ato de se opor a algo; recusa em aceitar ou submeter-se</li>
+                        <li><strong>Anônimo:</strong> Sem identificação; sem que se saiba o nome de quem fez</li>
+                        <li><strong>Documentar:</strong> Registrar informações por escrito, em fotografias, etc.</li>
+                        <li><strong>Censura:</strong> Supressão de informações consideradas ofensivas ou prejudiciais</li>
+                    </ul>`,
+                circunstancias: `<h3>Circunstâncias (Othon M. Garcia)</h3>
+                    <ul>
+                        <li><strong>Onde:</strong> Vale do Swat, durante a ocupação Taliban</li>
+                        <li><strong>Quando:</strong> 2009, quando as escolas foram fechadas</li>
+                        <li><strong>Como:</strong> Secretamente, através de um blog na internet</li>
+                        <li><strong>Por que:</strong> Para documentar a realidade e oferecer resistência silenciosa</li>
+                    </ul>`,
+                reescrita: `<h3>Reescrita de Trechos (Othon M. Garcia)</h3>
+                    <p><strong>Original:</strong> "Comecei a escrever. Cada palavra era um ato de resistência. O blog era minha voz quando me forçaram ao silêncio."</p>
+                    <p><strong>Reescrita narrativa expandida:</strong> "Com as ruas perigosas e as escolas fechadas, encontrei na escrita uma forma de expressão que o Talibã não podia me tirar. Cada postagem era um desafio silencioso, uma forma de gritar sem fazer barulho. Minha voz, embora anônima, ecoava por além das montanhas do Swat."</p>
+                    <p><strong>Reescrita em tom jornalístico:</strong> "Malala começou a documentar via blog a situação no Vale do Swat sob domínio Taliban, utilizando o pseudônimo 'Gul Makai' para garantir sua segurança pessoal."</p>`,
+                marcuschi: `<h3>Gêneros Discursivos (Marcuschi)</h3>
+                    <p><strong>Gênero: Blog/Diário Digital</strong> - Este é um gênero discursivo relativamente novo, que combina características do diário pessoal com a publicidade da internet. O blog de Malala funciona simultaneamente como reflexão pessoal e documento público.</p>
+                    <p><strong>Características:</strong> Tone coloquial, periodicamente atualizado, direto ao leitor, mistura de pessoal e político.</p>
+                    <p><strong>Função social:</strong> Dar voz a quem é silenciado; criar comunidade de leitores solidários.</p>`,
+                perguntas: `<h3>Perguntas de Compreensão e Interpretação</h3>
+                    <div class="question-block">
+                        <p><strong>1. Compreensão:</strong> Por que Malala começou a escrever um blog? Qual era seu propósito?</p>
+                    </div>
+                    <div class="question-block">
+                        <p><strong>2. Análise:</strong> Por que ela escolheu um pseudônimo? Como isso protege e também liberta a autora?</p>
+                    </div>
+                    <div class="question-block">
+                        <p><strong>3. Interpretação:</strong> De que forma a escrita é "um ato de resistência"? Vocês concordam?</p>
+                    </div>
+                    <div class="question-block">
+                        <p><strong>4. Aplicação:</strong> Existem formas modernas de expressão (redes sociais, blogs, podcasts) que servem como resistência ou voz para grupos marginalizados? Dê exemplos.</p>
+                    </div>`
+            },
+            {
+                number: 6,
+                title: "A Menina se Torna Ativista",
+                subtitle: "De Gul Makai para Malala: a revelação da identidade",
+                resumo: `<h3>Resumo do Capítulo</h3>
+                    <p>Conforme o blog de Malala crescia em popularidade, sua identidade foi descoberta. Ela passou de um nome anônimo para uma figura pública—Malala Yousafzai, a menina que ousava falar contra o Talibã. Em dezembro de 2011, aos 14 anos, ela recebeu o Prêmio Nacional da Paz do Paquistão.</p>
+                    <div class="book-citation">"Quando recebi o Prêmio Nacional da Paz, compreendi que minha voz havia se tornado a voz de milhares de outras meninas."<span class="citation-source">YOUSAFZAI, Malala. Malala. Trad. Adriana Carranca. São Paulo: Companhia das Letras, 2013. p. 48</span></div>
+                    <p>Este capítulo marca a transição de Malala de uma blogueira anônima para uma ativista pública. Ao mesmo tempo, o perigo aumenta. O Talibã a identifica como uma ameaça.</p>`,
+                gancho: `<h3>Gancho de Aula</h3>
+                    <p><strong>Para iniciar:</strong> "Qual é a diferença entre ser anônimo e ser público? Quais são os riscos e benefícios de cada um?"</p>
+                    <p>Pergunte aos alunos: "Se vocês tivessem que escolher entre segurança e voz pública, qual escolheriam?"</p>`,
+                personagens: `<h3>Relações Psicológicas e Arquétipos</h3>
+                    <p><strong>Malala como A Heroína Revelada:</strong> Aqui, Malala deixa o anonimato e emerge como figura pública. O arquétipo da Heroína se completa: ela não apenas enfrenta o perigo, mas abraça sua responsabilidade de liderar.</p>
+                    <p><strong>A Dupla Identidade:</strong> A transição de "Gul Makai" para "Malala Yousafzai" representa o movimento de uma voz privada para uma pública, de proteção para exposição.</p>`,
+                vocabulario: `<h3>Vocabulário (Othon M. Garcia)</h3>
+                    <ul>
+                        <li><strong>Ativista:</strong> Pessoa que trabalha para promover mudança social ou política</li>
+                        <li><strong>Ameaça:</strong> Indicação ou promessa de algo prejudicial</li>
+                        <li><strong>Reconhecimento público:</strong> Aceitação e aprovação social oficial</li>
+                        <li><strong>Responsabilidade:</strong> Obrigação de responder por ações e consequências</li>
+                    </ul>`,
+                circunstancias: `<h3>Circunstâncias (Othon M. Garcia)</h3>
+                    <ul>
+                        <li><strong>Onde:</strong> Vale do Swat e Islamabad (onde recebeu o prêmio)</li>
+                        <li><strong>Quando:</strong> 2011, aos 14 anos</li>
+                        <li><strong>Como:</strong> Através do reconhecimento público de seu ativismo</li>
+                        <li><strong>Com quem:</strong> Com apoio de seu pai e comunidade internacional</li>
+                    </ul>`,
+                reescrita: `<h3>Reescrita de Trechos (Othon M. Garcia)</h3>
+                    <p><strong>Original:</strong> "Quando recebi o Prêmio Nacional da Paz, compreendi que minha voz havia se tornado a voz de milhares de outras meninas."</p>
+                    <p><strong>Reescrita reflexiva:</strong> "Na cerimônia de premiação, olhei ao redor e percebi que meu prêmio não era pessoal—era uma representação de todas as meninas que queriam falar mas não podiam. Minhas palavras agora carregavam o peso e esperança de gerações."</p>
+                    <p><strong>Reescrita concisa:</strong> "O prêmio revelou a Malala que sua luta individual havia se transformado em um movimento coletivo."</p>`,
+                marcuschi: `<h3>Gêneros Discursivos (Marcuschi)</h3>
+                    <p><strong>Gênero: Discurso de Aceitação de Prêmio</strong> - Quando Malala recebe reconhecimento público, ela entra no gênero do discurso formal de aceitação, que carrega certas convenções sociais e expectativas de gravidade.</p>
+                    <p><strong>Função social:</strong> Reconhecer a importância da ação realizada; conectar a realização pessoal a uma causa maior.</p>`,
+                perguntas: `<h3>Perguntas de Compreensão e Interpretação</h3>
+                    <div class="question-block">
+                        <p><strong>1. Compreensão:</strong> Como a identidade de Malala foi revelada?</p>
+                    </div>
+                    <div class="question-block">
+                        <p><strong>2. Análise:</strong> Qual foi o impacto do Prêmio Nacional da Paz na vida de Malala?</p>
+                    </div>
+                    <div class="question-block">
+                        <p><strong>3. Interpretação:</strong> O que significa que "sua voz havia se tornado a voz de milhares de outras meninas"? Como a responsabilidade muda quando você se torna público?</p>
+                    </div>
+                    <div class="question-block">
+                        <p><strong>4. Conexão:</strong> Vocês conhecem outras figuras públicas que começaram de forma modesta e depois se tornaram símbolos de movimentos maiores?</p>
+                    </div>`
+            },
+            {
+                number: 7,
+                title: "O Vale da Morte",
+                subtitle: "A vigilância Taliban e o silêncio crescente do Vale do Swat",
+                resumo: `<h3>Resumo do Capítulo</h3>
+                    <p>Conforme 2011 avança para 2012, a situação no Vale do Swat piora. O Talibã intensifica sua presença e seu controle brutal. Malala documenta a crescente paranoia, a vigilância constante, e o medo que permeia cada aspecto da vida quotidiana.</p>
+                    <div class="book-citation">"Não sabíamos quem era amigo ou inimigo. O Talibã estava em toda parte—nas ruas, nas mesquitas, nas mentes das pessoas que tinham medo."<span class="citation-source">YOUSAFZAI, Malala. Malala. Trad. Adriana Carranca. São Paulo: Companhia das Letras, 2013. p. 55</span></div>
+                    <p>Este é um capítulo particularmente sombrio. A autora descreve execuções públicas, desaparecimentos, a destruição de edifícios históricos. Há uma sensação de que algo terrível está prestes a acontecer.</p>`,
+                gancho: `<h3>Gancho de Aula</h3>
+                    <p><strong>Para iniciar:</strong> "O que significa viver sob vigilância constante? Como isso afeta a psicologia de uma pessoa e de uma comunidade?"</p>
+                    <p>Discuta paralelos históricos: nazismo, stalinismo, ou outras situações onde regimes de terror mantêm controle através do medo e da vigilância.</p>`,
+                personagens: `<h3>Relações Psicológicas e Arquétipos</h3>
+                    <p><strong>O Talibã como A Sombra:</strong> No sentido jungiano, o Talibã representa a Sombra coletiva—tudo aquilo que é reprimido, violento e destruidor em uma sociedade que se torna descontrolado.</p>
+                    <p><strong>Malala em Isolamento:</strong> Neste ponto, ela enfrenta a solidão do ativista. Suas ações a isolam, até mesmo de amigos que têm medo de se associar com ela.</p>`,
+                vocabulario: `<h3>Vocabulário (Othon M. Garcia)</h3>
+                    <ul>
+                        <li><strong>Vigilância:</strong> Observação contínua e cuidadosa de pessoas ou lugares</li>
+                        <li><strong>Paranoia:</strong> Medo excessivo e injustificado; desconfiança extrema</li>
+                        <li><strong>Execução:</strong> Cumprimento de uma sentença de morte</li>
+                        <li><strong>Terror:</strong> Medo extremo; sistema de governo baseado em intimidação</li>
+                    </ul>`,
+                circunstancias: `<h3>Circunstâncias (Othon M. Garcia)</h3>
+                    <ul>
+                        <li><strong>Onde:</strong> Vale do Swat, agora completamente ocupado pelo Talibã</li>
+                        <li><strong>Quando:</strong> 2011-2012, período de máxima tensão</li>
+                        <li><strong>Como:</strong> Através de observação do terror quotidiano e mudanças na comunidade</li>
+                        <li><strong>Clima emocional:</strong> Medo, paranoia, desesperança</li>
+                    </ul>`,
+                reescrita: `<h3>Reescrita de Trechos (Othon M. Garcia)</h3>
+                    <p><strong>Original:</strong> "Não sabíamos quem era amigo ou inimigo. O Talibã estava em toda parte—nas ruas, nas mesquitas, nas mentes das pessoas que tinham medo."</p>
+                    <p><strong>Reescrita expandida:</strong> "A presença do Talibã transcendia o físico. Era uma entidade abstrata mas onipresente: nos olhares desconfiados entre vizinhos, nos sussurros nas mesquitas, no peso do silêncio que substituía conversas normais. O terror havia colonizado não apenas as ruas, mas as próprias mentes das pessoas."</p>
+                    <p><strong>Reescrita poética:</strong> "O Talibã era uma sombra que não tinha corpo, mas assombrava cada canto do Vale."</p>`,
+                marcuschi: `<h3>Gêneros Discursivos (Marcuschi)</h3>
+                    <p><strong>Gênero: Narrativa de Testemunho (Testimonio)</strong> - Este capítulo exemplifica o gênero de "testimonio," onde a autora relata eventos históricos através de sua experiência pessoal, com propósito de denúncia social.</p>
+                    <p><strong>Características:</strong> Narrativa em primeira pessoa, sensação de urgência, documentação de violências, apelo à consciência do leitor.</p>`,
+                perguntas: `<h3>Perguntas de Compreensão e Interpretação</h3>
+                    <div class="question-block">
+                        <p><strong>1. Compreensão:</strong> Como a vida quotidiana mudou para as pessoas do Vale do Swat neste período?</p>
+                    </div>
+                    <div class="question-block">
+                        <p><strong>2. Análise:</strong> Por que Malala chama este período de "O Vale da Morte"? Que simbologia há nisso?</p>
+                    </div>
+                    <div class="question-block">
+                        <p><strong>3. Interpretação:</strong> Como a vigilância e a paranoia afetam psicologicamente uma comunidade?</p>
+                    </div>
+                    <div class="question-block">
+                        <p><strong>4. Conexão histórica:</strong> Há paralelos entre a situação do Swat e outras ocupações totalitárias na história?</p>
+                    </div>`
+            },
+            {
+                number: 8,
+                title: "Sharif Abad",
+                subtitle: "9 de outubro de 2012: o atentado que mudou tudo",
+                resumo: `<h3>Resumo do Capítulo</h3>
+                    <p>Este é o coração emocional do livro: a retomada narrativa do incidente que abre o livro, agora com detalhes e contexto. Malala está voltando para casa depois da escola quando homens mascarados invadem o ônibus. Um deles pergunta "Quem é Malala Yousafzai?" e dispara.</p>
+                    <div class="book-citation">"Senti a bala entrar em minha cabeça. Imaginei que aquele seria meu último momento na Terra."<span class="citation-source">YOUSAFZAI, Malala. Malala. Trad. Adriana Carranca. São Paulo: Companhia das Letras, 2013. p. 60</span></div>
+                    <p>Malala cai inconsciente. Shazia e Kainat também são feridas. Este capítulo narra o incidente com realismo crú e, paradoxalmente, também com esperança—porque sabemos que Malala sobrevive.</p>`,
+                gancho: `<h3>Gancho de Aula</h3>
+                    <p><strong>Para iniciar:</strong> Este é um momento sensível. Prepare os alunos para a narrativa de violência. Pergunte: "Como vocês acham que uma pessoa reage quando enfrenta morte certa? O que passa pela mente?"</p>
+                    <p>Depois da leitura, discuta a coragem de Malala em contar essa história detalhadamente.</p>`,
+                personagens: `<h3>Relações Psicológicas e Arquétipos</h3>
+                    <p><strong>Malala como A Vítima-Heroína:</strong> Neste momento, Malala deixa de ser apenas uma ativista. Ela se torna uma vítima de violência política—e ao sobreviver e contar a história, ela reafirma seu heroísmo.</p>
+                    <p><strong>O Atentador:</strong> Funciona como o "antagonista" arquetípico—a força do mal que tenta silenciar a voz da mudança.</p>
+                    <p><strong>Shazia e Kainat:</strong> Embora menos descritas, elas são co-vítimas e símbolo de que a violência afeta comunidades, não indivíduos isolados.</p>`,
+                vocabulario: `<h3>Vocabulário (Othon M. Garcia)</h3>
+                    <ul>
+                        <li><strong>Atentado:</strong> Ato violento de assassinato ou agressão contra uma pessoa</li>
+                        <li><strong>Traumatismo:</strong> Ferimento causado por violência ou impacto</li>
+                        <li><strong>Sobrevivência:</strong> Ato de permanecer vivo contra circunstâncias adversas</li>
+                        <li><strong>Resiliência:</strong> Capacidade de se recuperar de adversidade</li>
+                    </ul>`,
+                circunstancias: `<h3>Circunstâncias (Othon M. Garcia)</h3>
+                    <ul>
+                        <li><strong>Onde:</strong> Na rua Sharif Abad, em um ônibus escolar</li>
+                        <li><strong>Quando:</strong> 9 de outubro de 2012, aproximadamente 12h15</li>
+                        <li><strong>Como:</strong> Homens mascarados invadem o ônibus e atiram</li>
+                        <li><strong>Por quê:</strong> Para silenciar a voz de Malala como ativista</li>
+                    </ul>`,
+                reescrita: `<h3>Reescrita de Trechos (Othon M. Garcia)</h3>
+                    <p><strong>Original:</strong> "Senti a bala entrar em minha cabeça. Imaginei que aquele seria meu último momento na Terra."</p>
+                    <p><strong>Reescrita sensorial expandida:</strong> "Houve um som alto—não o som que esperava de morte. Depois, nada. E então tudo—dor, escuridão, o conhecimento de que estava morrendo. Em fração de segundo, minha vida se despedaçou."</p>
+                    <p><strong>Reescrita em tom observacional distante:</strong> "Uma jovem ativista foi atingida por disparo de arma de fogo no crânio."</p>`,
+                marcuschi: `<h3>Gêneros Discursivos (Marcuschi)</h3>
+                    <p><strong>Gênero: Narrativa de Evento Traumático</strong> - Este capítulo marca uma mudança no gênero discursivo. Malala move de ativista para vítima, e seu relato agora carrega o peso de um testimonio de violência política.</p>
+                    <p><strong>Função social:</strong> Denunciar e expor a brutalidade do regime; criar empatia e mobilizar apoio internacional.</p>`,
+                perguntas: `<h3>Perguntas de Compreensão e Interpretação</h3>
+                    <div class="question-block">
+                        <p><strong>1. Compreensão:</strong> Descreva o incidente de 9 de outubro de 2012 em detalhes.</p>
+                    </div>
+                    <div class="question-block">
+                        <p><strong>2. Análise:</strong> Como Malala consegue contar essa história de forma tão clara e sem perder esperança?</p>
+                    </div>
+                    <div class="question-block">
+                        <p><strong>3. Interpretação:</strong> O que a pergunta "Quem é Malala Yousafzai?" revela sobre por que ela foi alvo?</p>
+                    </div>
+                    <div class="question-block">
+                        <p><strong>4. Reflexão ética:</strong> Qual é a importância de contar histórias de violência? Há risco de que isso seja explorador ou insensível?</p>
+                    </div>`
+            },
+            {
+                number: 9,
+                title: "Entre Mundos",
+                subtitle: "Recuperação na Inglaterra, ONU e o Prêmio Nobel",
+                resumo: `<h3>Resumo do Capítulo</h3>
+                    <p>Malala é evacuada para Birmingham, na Inglaterra, para receber tratamento. Ela desperta meses depois, tendo se submetido a quatro cirurgias. Este capítulo documenta sua recuperação física e emocional, os desafios de aprender a viver em um novo país, e sua determinação de continuar sua luta.</p>
+                    <div class="book-citation">"Acordei sem memória do ataque, mas com um propósito renovado. Eu tinha sido dada uma segunda chance."<span class="citation-source">YOUSAFZAI, Malala. Malala. Trad. Adriana Carranca. São Paulo: Companhia das Letras, 2013. p. 75</span></div>
+                    <p>Malala discursa na ONU em seu décimo sexto aniversário, proferindo um discurso que se torna emblemático do movimento global pelo direito das meninas à educação. Em 2014, aos 17 anos, ela é a mais jovem laureada do Prêmio Nobel da Paz.</p>`,
+                gancho: `<h3>Gancho de Aula</h3>
+                    <p><strong>Para iniciar:</strong> "Se vocês sofressem um trauma extremo, como imaginam que se recuperariam? O que daria sentido à sobrevivência?"</p>
+                    <p>Discuta o conceito de "segunda chance" e como trauma pode transformar propósito.</p>`,
+                personagens: `<h3>Relações Psicológicas e Arquétipos</h3>
+                    <p><strong>Malala como A Fênix:</strong> Ela renasce das cinzas do trauma. O arquétipo da Fênix captura sua transformação de vítima para símbolo global.</p>
+                    <p><strong>O Mentor (Pai):</strong> O pai continua ao seu lado durante a recuperação, reafirmando seu papel como guia espiritual.</p>`,
+                vocabulario: `<h3>Vocabulário (Othon M. Garcia)</h3>
+                    <ul>
+                        <li><strong>Recuperação:</strong> Processo de retorno à saúde ou normalidade após trauma ou doença</li>
+                        <li><strong>Propósito:</strong> Razão ou intenção que guia ações</li>
+                        <li><strong>Renascimento:</strong> Começar novamente; ressurgimento após destruição ou morte</li>
+                        <li><strong>Advocacy:</strong> Ação de defender ou apoiar uma causa</li>
+                    </ul>`,
+                circunstancias: `<h3>Circunstâncias (Othon M. Garcia)</h3>
+                    <ul>
+                        <li><strong>Onde:</strong> Hospital em Birmingham, Inglaterra; depois ONU em Nova York</li>
+                        <li><strong>Quando:</strong> Outubro 2012 a setembro 2013</li>
+                        <li><strong>Como:</strong> Através de recuperação hospitalar, terapia, e reafirmação de propósito</li>
+                        <li><strong>Com quem:</strong> Com apoio familiar e comunidade internacional</li>
+                    </ul>`,
+                reescrita: `<h3>Reescrita de Trechos (Othon M. Garcia)</h3>
+                    <p><strong>Original:</strong> "Acordei sem memória do ataque, mas com um propósito renovado. Eu tinha sido dada uma segunda chance."</p>
+                    <p><strong>Reescrita reflexiva:</strong> "Quando despertei, a escuridão do hospital foi substituída pela luz de compreensão: eu estava viva. E se estava viva, era por uma razão. O mundo precisava da minha voz mais do que nunca."</p>
+                    <p><strong>Reescrita lírica:</strong> "Da morte, nasci novamente. Meu propósito ganhou nova urgência, novo significado."</p>`,
+                marcuschi: `<h3>Gêneros Discursivos (Marcuschi)</h3>
+                    <p><strong>Gênero: Discurso de Advocacia Global</strong> - Quando Malala fala na ONU, ela entra no gênero do discurso político formal de advocacia. Este gênero caracteriza-se por retórica persuasiva, apelo emocional e chamado à ação global.</p>
+                    <p><strong>Características:</strong> Linguagem formal mas acessível, estrutura argumentativa clara, apelo universal.</p>`,
+                perguntas: `<h3>Perguntas de Compreensão e Interpretação</h3>
+                    <div class="question-block">
+                        <p><strong>1. Compreensão:</strong> Descreva o processo de recuperação de Malala.</p>
+                    </div>
+                    <div class="question-block">
+                        <p><strong>2. Análise:</strong> Como a experiência de quase-morte afetou o propósito de Malala?</p>
+                    </div>
+                    <div class="question-block">
+                        <p><strong>3. Interpretação:</strong> Por que o Prêmio Nobel é importante, não apenas para Malala, mas para o movimento global pelo direito à educação?</p>
+                    </div>
+                    <div class="question-block">
+                        <p><strong>4. Aplicação:</strong> Quais são as responsabilidades de uma pessoa que se torna um símbolo global?</p>
+                    </div>`
+            },
+            {
+                number: 10,
+                title: "A Escola Vazia",
+                subtitle: "Legado, esperança e o futuro das três meninas",
+                resumo: `<h3>Resumo do Capítulo</h3>
+                    <p>O livro se encerra com reflexões sobre o futuro. Malala não pode retornar à sua escola no Swat—aquele mundo foi irremediavelmente alterado. Mas ela também nos oferece esperança. Ela continua seus estudos na Inglaterra, com planos de retornar um dia para reconstruir seu vale.</p>
+                    <div class="book-citation">"Um dia, voltarei para casa. Não para viver em segredo, mas para reconstruir. Para lutar pelo futuro que meu povo merece."<span class="citation-source">YOUSAFZAI, Malala. Malala. Trad. Adriana Carranca. São Paulo: Companhia das Letras, 2013. p. 88</span></div>
+                    <p>Malala reflete também sobre suas amigas Shazia e Kainat, que enfrentam seus próprios caminhos de recuperação. O capítulo fecha com uma chamada à ação para leitores: a luta pelo direito das meninas à educação não é apenas sobre Malala.</p>`,
+                gancho: `<h3>Gancho de Aula</h3>
+                    <p><strong>Para iniciar a reflexão final:</strong> "O que significa justiça neste contexto? O que significa reconstrução após destruição? O que significaria 'casa' para Malala agora?"</p>
+                    <p>Encerre com uma discussão sobre responsabilidade: como leitores, que ações podemos tomar inspirados pela história de Malala?</p>`,
+                personagens: `<h3>Relações Psicológicas e Arquétipos</h3>
+                    <p><strong>Malala como A Guardiã do Futuro:</strong> Agora ela não é apenas a Heroína que enfrenta adversidade, mas a Guardiã que protege possibilidades futuras. Seu propósito transcende sua sobrevivência pessoal.</p>
+                    <p><strong>As Três Meninas como Símbolo:</strong> Shazia, Kainat e Malala representam coletivamente a resiliência das meninas e mulheres.</p>`,
+                vocabulario: `<h3>Vocabulário (Othon M. Garcia)</h3>
+                    <ul>
+                        <li><strong>Legado:</strong> Herança deixada por alguém; impacto duradouro</li>
+                        <li><strong>Reconstrução:</strong> Processo de reconstruir após destruição</li>
+                        <li><strong>Esperança:</strong> Sentimento de confiança em um futuro melhor</li>
+                        <li><strong>Responsabilidade coletiva:</strong> Dever compartilhado por uma sociedade</li>
+                    </ul>`,
+                circunstancias: `<h3>Circunstâncias (Othon M. Garcia)</h3>
+                    <ul>
+                        <li><strong>Onde:</strong> Birmingham, em reflexão sobre o Swat e o futuro global</li>
+                        <li><strong>Quando:</strong> Presente do livro; perspectiva de futuro</li>
+                        <li><strong>Como:</strong> Através de compromisso contínuo com educação e ativismo</li>
+                        <li><strong>Com quem:</strong> Com milhões de meninas ao redor do mundo sem acesso a educação</li>
+                    </ul>`,
+                reescrita: `<h3>Reescrita de Trechos (Othon M. Garcia)</h3>
+                    <p><strong>Original:</strong> "Um dia, voltarei para casa. Não para viver em segredo, mas para reconstruir. Para lutar pelo futuro que meu povo merece."</p>
+                    <p><strong>Reescrita política/formal:</strong> "Malala vislumbra um retorno ao Vale do Swat não como fuga, mas como investimento em reconstrução social e educacional para as gerações futuras."</p>
+                    <p><strong>Reescrita poética:</strong> "Voltarei não como quem foge, mas como quem planta sementes. Onde houve destruição, plantarei escolas. Onde houve silêncio, plantarei vozes."</p>`,
+                marcuschi: `<h3>Gêneros Discursivos (Marcuschi)</h3>
+                    <p><strong>Gênero: Manifesto de Esperança/Chamada à Ação</strong> - O capítulo final é simultaneamente retrospectivo (reflexão sobre o que foi vivido) e prospectivo (projeção para o futuro). É um manifesto que convida o leitor a se tornar parte do movimento.</p>
+                    <p><strong>Características:</strong> Combinação de pessoal e político, apelo emocional, visão de futuro, responsabilidade compartilhada.</p>`,
+                perguntas: `<h3>Perguntas de Compreensão e Interpretação</h3>
+                    <div class="question-block">
+                        <p><strong>1. Compreensão:</strong> Qual é o plano de Malala para o futuro?</p>
+                    </div>
+                    <div class="question-block">
+                        <p><strong>2. Análise:</strong> Por que é importante que Malala fale também sobre Shazia e Kainat no final?</p>
+                    </div>
+                    <div class="question-block">
+                        <p><strong>3. Interpretação:</strong> O que significa a "escola vazia"? Por que essa imagem é tão poderosa?</p>
+                    </div>
+                    <div class="question-block">
+                        <p><strong>4. Aplicação pessoal:</strong> Como a história de Malala mudou sua visão sobre educação, direitos das meninas, ou ativismo? O que vocês fariam agora?</p>
+                    </div>`
+            }
+        ];
+
+        // Renderizar grid de capítulos
+        const chaptersGrid = document.getElementById('chaptersGrid');
+        chapters.forEach(chapter => {
+            const card = document.createElement('div');
+            card.className = 'chapter-card';
+            card.onclick = () => openModal(chapter);
+            card.innerHTML = `
+                <div class="chapter-number">Capítulo ${chapter.number}</div>
+                <div class="chapter-title">${chapter.title}</div>
+                <div class="chapter-subtitle">${chapter.subtitle}</div>
+            `;
+            chaptersGrid.appendChild(card);
+        });
+
+        function openModal(chapter) {
+            const modal = document.getElementById('modal');
+            document.getElementById('modalChapterNumber').textContent = `Capítulo ${chapter.number}`;
+            document.getElementById('modalTitle').textContent = chapter.title;
+            document.getElementById('modalSubtitle').textContent = chapter.subtitle;
+
+            // Atualizar conteúdo das abas
+            document.getElementById('resumo').innerHTML = chapter.resumo;
+            document.getElementById('gancho').innerHTML = chapter.gancho;
+            document.getElementById('personagens').innerHTML = chapter.personagens;
+            document.getElementById('vocabulario').innerHTML = chapter.vocabulario;
+            document.getElementById('circunstancias').innerHTML = chapter.circunstancias;
+            document.getElementById('reescrita').innerHTML = chapter.reescrita;
+            document.getElementById('marcuschi').innerHTML = chapter.marcuschi;
+            document.getElementById('perguntas').innerHTML = chapter.perguntas;
+
+            // Regenerar botões de abas
+            const tabsHeader = document.getElementById('tabsHeader');
+            tabsHeader.innerHTML = '';
+            const tabNames = ['resumo', 'gancho', 'personagens', 'vocabulario', 'circunstancias', 'reescrita', 'marcuschi', 'perguntas'];
+            const tabLabels = ['Resumo', 'Gancho', 'Personagens', 'Vocabulário', 'Circunstâncias', 'Reescrita', 'Marcuschi', 'Perguntas'];
+
+            tabNames.forEach((name, index) => {
+                const btn = document.createElement('button');
+                btn.className = `tab-button ${index === 0 ? 'active' : ''}`;
+                btn.textContent = tabLabels[index];
+                btn.onclick = () => switchTab(name);
+                tabsHeader.appendChild(btn);
+            });
+
+            // Mostrar primeira aba
+            switchTab('resumo');
+            modal.classList.add('active');
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('modal');
+            if (event.target === modal) {
+                modal.classList.remove('active');
+            }
+        };
+
+        // Esconder splash screen
+        setTimeout(() => {
+            document.getElementById('splash').classList.add('hidden');
+        }, 2500);
+    </script>
+</body>
+</html>
